@@ -2,3 +2,8 @@ node_modules/
 .env
 dist/
 uploads/
+/src/generated/prisma
+
+/.agents
+/.claude
+/.windsurf
