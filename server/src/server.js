@@ -4,10 +4,11 @@ import cors from "cors";
 import { prisma } from "./config/prisma.js";
 import session from "express-session";
 import passport from "passport";
-import { PrismaSessionClient } from "@quixo3/prisma-session-store";
+import { PrismaSessionStore } from "@quixo3/prisma-session-store";
 
 const app = express();
-if (process.env.NODE_ENV === "production") {
+const isProd = process.env.NODE_ENV === "production";
+if (isProd) {
   app.set("trust proxy", 1);
 }
 
@@ -19,6 +20,7 @@ app.use(
 );
 
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
@@ -26,13 +28,13 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      maxAge: "7 * 24 * 60 * 60* 1000",
-      sameSite: "none",
-      secure: true,
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      sameSite: isProd ? "none" : "lax",
+      secure: isProd,
     },
-    store: new PrismaSessionClient(prisma, {
+    store: new PrismaSessionStore(prisma, {
       checkPeriod: 2 * 60 * 1000,
-      dbRecordIsSessionId: true,
+      dbRecordIdIsSessionId: true,
     }),
   }),
 );
