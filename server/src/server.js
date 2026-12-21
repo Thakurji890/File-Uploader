@@ -38,7 +38,8 @@ app.use(
     }),
   }),
 );
-app.use(express.urlencoded({ extended: true }));
+app.use(passport.initialize());
+app.use(passport.session());
 
 app.get("/api/health", async (req, res) => {
   await prisma.$queryRaw`SELECT 1`;
